@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish desktop bundle
+        shell: pwsh
+        run: ./scripts/publish-desktop.ps1
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: PoE-Craft-Tracker-win-x64.zip
+          body: |
+            ## Install (Windows)
+
+            1. Download **PoE-Craft-Tracker-win-x64.zip** below
+            2. Unzip anywhere
+            3. Run **PoE Craft Tracker.exe**
+
+            **Requirements:** Windows 10/11 and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on most systems). No .NET install required.
+
+            Craft data is saved to `%LocalAppData%\PoeCraftTracker\crafts.db`.
+
+            If the app won't start, check `%LocalAppData%\PoeCraftTracker\launcher.log`.

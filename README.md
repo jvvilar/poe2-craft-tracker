@@ -30,7 +30,15 @@ Open **http://localhost:5180**. Craft data is stored in `crafts.db` in the proje
 
 ## Desktop app (Windows)
 
-Build a self-contained zip to share:
+**[Download latest release](https://github.com/jvvilar/poe2-craft-tracker/releases/latest)** — self-contained zip, no install required.
+
+1. Unzip anywhere.
+2. Run **PoE Craft Tracker.exe**.
+3. Data is saved to `%LocalAppData%\PoeCraftTracker\crafts.db`.
+
+Requires Windows 10/11 and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If the app won't start, check `%LocalAppData%\PoeCraftTracker\launcher.log`.
+
+### Build from source
 
 ```powershell
 .\scripts\publish-desktop.ps1
@@ -41,13 +49,14 @@ This produces:
 - `dist/` — `PoE Craft Tracker.exe` (launcher) and `app/` (embedded web server)
 - `PoE-Craft-Tracker-win-x64.zip` — ready to distribute
 
-**For end users:**
+### Publishing a new release
 
-1. Unzip anywhere.
-2. Run **PoE Craft Tracker.exe**.
-3. Data is saved to `%LocalAppData%\PoeCraftTracker\crafts.db`.
+Tag a version and push — GitHub Actions builds and uploads the zip automatically:
 
-If the app won't start, check `%LocalAppData%\PoeCraftTracker\launcher.log`.
+```powershell
+git tag v1.0.1
+git push origin v1.0.1
+```
 
 ## Project layout
 
