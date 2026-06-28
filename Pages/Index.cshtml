@@ -1,0 +1,173 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Craft Tracker";
+}
+
+<div class="craft-saved-bar poe-panel">
+    <div class="saved-bar-header">
+        <h2 class="panel-title">Saved Crafts</h2>
+        <div class="craft-toolbar">
+            <div class="craft-toolbar-group">
+                <span class="craft-toolbar-label">Craft</span>
+                <div class="craft-toolbar-buttons">
+                    <button type="button" id="newCraftBtn" class="poe-btn">New Craft</button>
+                    <button type="button" id="saveCraftBtn" class="poe-btn poe-btn-primary">Save</button>
+                    <button type="button" id="duplicateCraftBtn" class="poe-btn hidden">Duplicate</button>
+                    <button type="button" id="deleteCraftBtn" class="poe-btn poe-btn-danger hidden">Delete</button>
+                </div>
+            </div>
+            <div class="craft-toolbar-group">
+                <span class="craft-toolbar-label">Attempt</span>
+                <div class="craft-toolbar-buttons">
+                    <button type="button" id="newAttemptBtn" class="poe-btn hidden">New Attempt</button>
+                    <button type="button" id="markFailedBtn" class="poe-btn hidden">Mark Failed</button>
+                </div>
+            </div>
+            <div class="craft-toolbar-group">
+                <span class="craft-toolbar-label">Prices</span>
+                <div class="craft-toolbar-buttons">
+                    <button type="button" id="toggleCompareBtn" class="poe-btn hidden" title="Compare to current prices">Compare prices</button>
+                    <button type="button" id="applyCurrentPricesBtn" class="poe-btn hidden" title="Apply current prices">Apply prices</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="saved-bar-body">
+        <div class="form-group saved-select-group">
+            <label for="craftSelect">Load Craft</label>
+            <select id="craftSelect" class="poe-input poe-select">
+                <option value="">— Select a saved craft —</option>
+            </select>
+        </div>
+        <div id="attemptSelectGroup" class="form-group saved-select-group hidden">
+            <label for="attemptSelect">Attempt</label>
+            <select id="attemptSelect" class="poe-input poe-select"></select>
+        </div>
+        <p class="craft-status-text" id="craftStatusText">Unsaved craft</p>
+    </div>
+</div>
+
+<div class="craft-layout">
+    <section class="poe-panel craft-item-panel">
+        <h2 class="panel-title">Target Item</h2>
+        <div class="form-group">
+            <label for="itemName">Item Name</label>
+            <input type="text" id="itemName" class="poe-input" placeholder="e.g. Sorcerous Boots of the Eagle" autocomplete="off" />
+        </div>
+        <div class="form-group">
+            <label for="itemNotes">Notes</label>
+            <textarea id="itemNotes" class="poe-input poe-textarea" rows="3" placeholder="Desired mods, crafting method, league…"></textarea>
+        </div>
+    </section>
+
+    <section class="poe-panel craft-expenses-panel">
+        <div class="panel-header">
+            <h2 class="panel-title">Crafting Expenses</h2>
+            <button type="button" id="addRowBtn" class="poe-btn poe-btn-primary">
+                <span class="btn-icon">+</span> Add Currency
+            </button>
+        </div>
+
+        <div class="expense-table-wrap">
+            <table class="expense-table" id="expenseTable">
+                <thead>
+                    <tr>
+                        <th class="col-drag"></th>
+                        <th>Currency</th>
+                        <th class="col-qty">Qty</th>
+                        <th class="col-price">Unit Price</th>
+                        <th class="col-current-price comparison-col">Current Price</th>
+                        <th class="col-total">Subtotal</th>
+                        <th class="col-action"></th>
+                    </tr>
+                </thead>
+                <tbody id="expenseBody">
+                </tbody>
+            </table>
+            <p class="empty-state" id="emptyState">No expenses yet — add a currency to start tracking.</p>
+        </div>
+    </section>
+
+    <aside class="poe-panel craft-summary-panel">
+        <h2 class="panel-title">Summary</h2>
+
+        <div class="summary-total">
+            <span class="summary-label">Total Spent</span>
+            <span class="summary-value" id="grandTotal">0.00</span>
+        </div>
+
+        <div class="summary-total summary-updated hidden" id="updatedCostBox">
+            <span class="summary-label">Updated Cost</span>
+            <span class="summary-value" id="updatedTotal">0.00</span>
+            <span class="summary-delta" id="updatedDelta"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="leagueSelect">Price League</label>
+            <select id="leagueSelect" class="poe-input poe-select"></select>
+        </div>
+
+        <div class="price-meta">
+            <p class="price-status" id="priceStatus">Loading prices…</p>
+            <button type="button" id="refreshPricesBtn" class="poe-btn poe-btn-secondary poe-btn-compact">Refresh Prices</button>
+        </div>
+
+        <div class="form-group">
+            <label for="displayCurrency">Display As</label>
+            <select id="displayCurrency" class="poe-input poe-select">
+                <option value="chaos">Chaos Orbs</option>
+                <option value="divine">Divine Orbs</option>
+                <option value="exalted">Exalted Orbs</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="craftStatus">Status</label>
+            <select id="craftStatus" class="poe-input poe-select">
+                <option value="InProgress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Failed">Failed</option>
+            </select>
+        </div>
+
+        <div class="summary-breakdown" id="summaryBreakdown"></div>
+
+        <div class="summary-actions">
+            <button type="button" id="resetBtn" class="poe-btn poe-btn-secondary">Clear Form</button>
+        </div>
+    </aside>
+</div>
+
+<template id="expenseRowTemplate">
+    <tr class="expense-row" draggable="true">
+        <td class="drag-handle-cell">
+            <span class="drag-handle" title="Drag to reorder" aria-label="Drag to reorder">⋮⋮</span>
+        </td>
+        <td>
+            <div class="currency-combobox">
+                <input type="text" class="poe-input currency-input" placeholder="Search currency…" autocomplete="off" />
+                <ul class="currency-suggestions hidden" role="listbox"></ul>
+            </div>
+            <input type="text" class="poe-input custom-currency hidden" placeholder="Item name" />
+        </td>
+        <td>
+            <div class="qty-stepper">
+                <button type="button" class="qty-step qty-step-down" aria-label="Decrease quantity">−</button>
+                <input type="number" class="poe-input qty-input" min="0" step="1" value="1" />
+                <button type="button" class="qty-step qty-step-up" aria-label="Increase quantity">+</button>
+            </div>
+        </td>
+        <td>
+            <div class="price-cell-wrap">
+                <input type="number" class="poe-input price-input" min="0" step="any" value="0" />
+                <span class="price-source-badge manual">manual</span>
+            </div>
+        </td>
+        <td class="current-price-cell comparison-col">—</td>
+        <td class="subtotal-cell">0.00</td>
+        <td>
+            <button type="button" class="poe-btn-icon remove-row" title="Remove row" aria-label="Remove row">&times;</button>
+        </td>
+    </tr>
+</template>
